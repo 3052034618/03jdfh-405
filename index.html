@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跳吓镜头教学练习器 - Jump Scare Workshop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header class="top-bar">
+            <h1>🎬 跳吓镜头教学练习器</h1>
+            <div class="mode-switcher">
+                <button id="editModeBtn" class="mode-btn active">编辑模式</button>
+                <button id="showcaseModeBtn" class="mode-btn">课堂展示</button>
+            </div>
+        </header>
+
+        <main id="editView" class="edit-view">
+            <aside class="asset-panel">
+                <h2>📦 素材区</h2>
+                <p class="panel-tip">拖拽元素到时间轴上</p>
+                
+                <div class="asset-category">
+                    <h3>🔊 音效</h3>
+                    <div class="asset-list" id="soundAssets">
+                    </div>
+                </div>
+
+                <div class="asset-category">
+                    <h3>👁️ 视觉</h3>
+                    <div class="asset-list" id="visualAssets">
+                    </div>
+                </div>
+
+                <div class="asset-category">
+                    <h3>🎭 综合</h3>
+                    <div class="asset-list" id="combinedAssets">
+                    </div>
+                </div>
+            </aside>
+
+            <section class="main-area">
+                <div class="preview-container">
+                    <div class="preview-stage" id="previewStage">
+                        <div class="player-view" id="playerView">
+                            <div class="scene-bg"></div>
+                            <div class="vision-vignette"></div>
+                            <div class="visual-elements" id="visualElements"></div>
+                            <div class="crosshair">+</div>
+                        </div>
+                        <div class="time-display">
+                            <span id="currentTime">0.0</span> / <span id="totalTime">30.0</span>s
+                        </div>
+                    </div>
+
+                    <div class="playback-controls">
+                        <button id="playBtn" class="play-btn">▶ 播放</button>
+                        <button id="pauseBtn" class="play-btn">⏸ 暂停</button>
+                        <button id="resetBtn" class="play-btn">⟲ 重置</button>
+                        <div class="volume-control">
+                            <span>🔊</span>
+                            <input type="range" id="volumeSlider" min="0" max="100" value="70">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-container">
+                    <div class="timeline-header">
+                        <h2>⏱️ 时间轴 (30秒)</h2>
+                        <div class="timeline-actions">
+                            <button id="clearTimelineBtn" class="secondary-btn">清空时间轴</button>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-wrapper">
+                        <div class="timeline-ruler" id="timelineRuler"></div>
+                        <div class="timeline-tracks" id="timelineTracks">
+                            <div class="track" data-track="visual">
+                                <div class="track-label">视觉</div>
+                                <div class="track-content" id="visualTrack"></div>
+                            </div>
+                            <div class="track" data-track="sound">
+                                <div class="track-label">音效</div>
+                                <div class="track-content" id="soundTrack"></div>
+                            </div>
+                        </div>
+                        <div class="playhead" id="playhead"></div>
+                        <div class="timeline-scrubber" id="timelineScrubber"></div>
+                    </div>
+                </div>
+
+                <div class="element-editor" id="elementEditor" style="display:none;">
+                    <h3>✏️ 编辑元素</h3>
+                    <div class="editor-fields">
+                        <div class="field">
+                            <label>元素名称</label>
+                            <input type="text" id="editorName" readonly>
+                        </div>
+                        <div class="field">
+                            <label>开始时间 (秒)</label>
+                            <input type="number" id="editorStartTime" step="0.1" min="0" max="30">
+                        </div>
+                        <div class="field">
+                            <label>持续时长 (秒)</label>
+                            <input type="number" id="editorDuration" step="0.1" min="0.1" max="30">
+                        </div>
+                        <div class="field">
+                            <label>声音提前量 (秒)</label>
+                            <input type="number" id="editorSoundLead" step="0.1" min="-5" max="5">
+                            <small>正值：声音比画面早出现</small>
+                        </div>
+                        <div class="field">
+                            <label>出现位置</label>
+                            <select id="editorPosition">
+                                <option value="center">正中央</option>
+                                <option value="left">左侧</option>
+                                <option value="right">右侧</option>
+                                <option value="top">上方</option>
+                                <option value="bottom">下方</option>
+                                <option value="topleft">左上角</option>
+                                <option value="topright">右上角</option>
+                                <option value="bottomleft">左下角</option>
+                                <option value="bottomright">右下角</option>
+                                <option value="peripheral">边缘(余光)</option>
+                            </select>
+                        </div>
+                        <div class="field field-full">
+                            <label>设计意图</label>
+                            <textarea id="editorIntent" rows="3" placeholder="例如：误导玩家看向左侧 / 让玩家以为危险已经结束 / 铺垫后续的跳吓..."></textarea>
+                        </div>
+                    </div>
+                    <div class="editor-actions">
+                        <button id="deleteElementBtn" class="danger-btn">删除元素</button>
+                        <button id="closeEditorBtn" class="secondary-btn">关闭</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="showcaseView" class="showcase-view" style="display:none;">
+            <div class="showcase-header">
+                <h2>🎭 课堂展示模式</h2>
+                <div class="showcase-controls">
+                    <button id="showcasePlayBtn" class="play-btn large">▶ 播放</button>
+                    <button id="showcaseResetBtn" class="play-btn">⟲ 重置</button>
+                    <button id="exitShowcaseBtn" class="secondary-btn">退出展示</button>
+                </div>
+            </div>
+
+            <div class="showcase-stage">
+                <div class="player-view large" id="showcasePlayerView">
+                    <div class="scene-bg"></div>
+                    <div class="vision-vignette"></div>
+                    <div class="visual-elements" id="showcaseVisualElements"></div>
+                    <div class="crosshair">+</div>
+                </div>
+                <div class="showcase-time" id="showcaseTime">0.0s</div>
+            </div>
+
+            <div class="feedback-section">
+                <h3>💬 同学反馈</h3>
+                <p class="feedback-tip">点击标签添加反馈，帮助作者改进</p>
+                <div class="feedback-tags" id="feedbackTags">
+                </div>
+                <div class="feedback-list">
+                    <h4>已添加的反馈：</h4>
+                    <div id="feedbackList" class="feedback-items"></div>
+                </div>
+                <div class="feedback-input">
+                    <input type="text" id="customFeedback" placeholder="输入自定义反馈...">
+                    <button id="addFeedbackBtn" class="primary-btn">添加</button>
+                </div>
+            </div>
+
+            <div class="intentions-panel" id="intentionsPanel">
+                <h3>🎯 作者设计意图</h3>
+                <button id="toggleIntentionsBtn" class="secondary-btn small">显示/隐藏</button>
+                <div id="intentionsList" class="intentions-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
